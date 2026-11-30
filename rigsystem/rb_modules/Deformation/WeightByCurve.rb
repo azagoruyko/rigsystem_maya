@@ -1,4 +1,4 @@
-<module name="weightByCurve" type="" muted="0" uid="f155eae22ae348e79787de029d544b57">
+<module name="WeightByCurve" muted="0" uid="f155eae22ae348e79787de029d544b57">
 <run><![CDATA[import maya.api.OpenMaya as om
 import maya.cmds as cmds
 from rigsystem import proxy
@@ -23,7 +23,7 @@ for i in range(N):
         
     param = (radius - dist) / float(radius)
     
-    p = evaluateBezierCurveFromX(@curve, param)
+    p = curve_evaluateFromX(@curve_data, param)
     weights[i] = p[1]
     
     cmds.setAttr(weightsAttrPattern % i, weights[i])
@@ -62,13 +62,11 @@ The **weightByCurve** module assigns vertex weights to a mesh based on the dista
    - Inspect the weight attribute in the channel box or use a weight paint tool to confirm the distribution.  
    - If needed, tweak the curve or radius and re‑run the module to refine the weighting.]]></doc>
 <attributes>
-<attr name="geo" template="lineEditAndButton" category="General" connect=""><![CDATA[{"default": "value", "buttonCommand": "import maya.cmds as cmds\nls = cmds.ls(sl=True)\nif ls: value = ls[0]", "buttonLabel": "<", "value": "Jacket_geoShapeOrig"}]]></attr>
-<attr name="positionFrom" template="lineEditAndButton" category="General" connect=""><![CDATA[{"default": "value", "buttonCommand": "import maya.cmds as cmds\nls = cmds.ls(sl=True)\nif ls: value = ls[0]", "buttonLabel": "<", "value": "L_collar_1_control"}]]></attr>
-<attr name="radius" template="lineEdit" category="General" connect=""><![CDATA[{"default": "value", "max": "10", "validator": 2, "value": 4.82, "min": "0"}]]></attr>
-<attr name="radiusMultiplier" template="lineEdit" category="General" connect=""><![CDATA[{"default": "value", "max": "", "validator": 0, "value": 2, "min": ""}]]></attr>
+<attr name="geo" template="lineEditAndButton" category="General" connect=""><![CDATA[{"value": "scarf_geo", "placeholder": "", "buttonCommand": "import maya.cmds as cmds\nls = cmds.ls(sl=True)\nif ls: value = ls[0]", "buttonLabel": "<", "buttonEnabled": true, "min": 0, "max": 100, "validator": 0, "default": "value"}]]></attr>
+<attr name="positionFrom" template="lineEditAndButton" category="General" connect=""><![CDATA[{"value": "L_scarf_correct_1_control", "placeholder": "", "buttonCommand": "import maya.cmds as cmds\nls = cmds.ls(sl=True)\nif ls: value = ls[0]", "buttonLabel": "<", "buttonEnabled": true, "min": 0, "max": 100, "validator": 0, "default": "value"}]]></attr>
+<attr name="radius" template="lineEditAndButton" category="General" connect=""><![CDATA[{"value": 4.82, "placeholder": "", "buttonCommand": "print(\"Hello, world!\")", "buttonLabel": "Button", "buttonEnabled": false, "min": 0, "max": 100, "validator": 0, "default": "value"}]]></attr>
+<attr name="radiusMultiplier" template="lineEditAndButton" category="General" connect=""><![CDATA[{"value": 2, "placeholder": "", "buttonCommand": "print(\"Hello, world!\")", "buttonLabel": "Button", "buttonEnabled": false, "min": 0, "max": 100, "validator": 2, "default": "value"}]]></attr>
 <attr name="curve" template="curve" category="General" connect=""><![CDATA[{"default": "cvs", "cvs": [[0.0, -0.0], [0.19756654454170688, 0.21424884017788476], [0.42015626958339597, 0.4796203006272556], [0.6302344043750939, 0.683450704225352], [0.7534896029167293, 0.8030402887826206], [0.8814760959817466, 0.8985339418194505], [1.0, 1.0]]}]]></attr>
-<attr name="outWeightAttr" template="lineEdit" category="General" connect=""><![CDATA[{"default": "value", "max": "", "validator": 0, "value": "test_cluster.weightList[0].weights", "min": ""}]]></attr>
+<attr name="outWeightAttr" template="lineEditAndButton" category="General" connect=""><![CDATA[{"value": "L_scarf_correct_1_cluster.weightList[0].weights", "placeholder": "", "buttonCommand": "print(\"Hello, world!\")", "buttonLabel": "Button", "buttonEnabled": false, "min": 0, "max": 100, "validator": 0, "default": "value"}]]></attr>
 </attributes>
-<children>
-</children>
 </module>
