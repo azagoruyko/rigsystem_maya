@@ -1,6 +1,6 @@
 //Maya ASCII 2026 scene
 //Name: biped_body_template.ma
-//Last modified: Fri, Nov 27, 2026 06:23:31 PM
+//Last modified: Mon, Dec 07, 2026 06:00:15 PM
 //Codeset: 1251
 requires maya "2026";
 requires -nodeType "skeleposer" "skeleposer" "Unknown";
@@ -15,14 +15,14 @@ fileInfo "product" "Maya 2026";
 fileInfo "version" "2026";
 fileInfo "cutIdentifier" "202510291147-60ec9eda33";
 fileInfo "osv" "Windows 11 Home v2009 (Build: 26300)";
-fileInfo "UUID" "803260EB-4B1A-DF71-F142-3EACFF1C5084";
+fileInfo "UUID" "954469B7-48D7-F8BA-691E-1BA039538C90";
 createNode transform -s -n "persp";
 	rename -uid "8DCF4356-4D3E-3DFF-4277-379CE6A38D01";
 	setAttr ".v" no;
 	setAttr -s 3 ".rlio";
 	setAttr -s 3 ".rlio";
-	setAttr ".t" -type "double3" 31.731161551651855 146.87459590578752 119.79430399159126 ;
-	setAttr ".r" -type "double3" -371.8605850909189 -2150.9119827344989 -2.0131176191062675e-16 ;
+	setAttr ".t" -type "double3" 21.437498541512433 137.4210700930139 68.16357894517509 ;
+	setAttr ".r" -type "double3" -379.66058509091476 -2151.3119827344667 2.0109209896107122e-16 ;
 	setAttr ".s" -type "double3" 0.00095447319492794331 0.00095447319492794331 0.00095447319492794331 ;
 	setAttr ".rp" -type "double3" 3.8239801283091031e-16 7.2340535421518455e-15 4.1921411130764298e-15 ;
 	setAttr ".rpt" -type "double3" 4.1037838398213399e-14 -8.074836772898577e-15 -2.0555281800315892e-14 ;
@@ -31,7 +31,7 @@ createNode camera -s -n "perspShape" -p "persp";
 	rename -uid "A6BC27AA-453E-F4CE-2D57-C0A1FFD6CDEF";
 	setAttr -k off ".v" no;
 	setAttr ".fl" 34.999999999999979;
-	setAttr ".coi" 129.22059727417155;
+	setAttr ".coi" 75.670702745634884;
 	setAttr ".imn" -type "string" "persp";
 	setAttr ".den" -type "string" "persp_depth";
 	setAttr ".man" -type "string" "persp_mask";
@@ -2024,7 +2024,6 @@ createNode transform -n "R_arm_1_average_pos_z_locator" -p "R_arm_1_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.0018629065370703302 0 3.3806599602254437 ;
-	setAttr -l on ".ty";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -2067,7 +2066,6 @@ createNode transform -n "R_arm_1_average_neg_z_locator" -p "R_arm_1_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" 4.0096971783860766 0 -5.3635796041784829 ;
-	setAttr -l on ".ty";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -2143,7 +2141,6 @@ createNode transform -n "R_arm_2_average_pos_y_locator" -p "R_arm_2_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" 0 3 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -2189,7 +2186,6 @@ createNode transform -n "R_arm_2_average_neg_y_locator" -p "R_arm_2_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" 0 -3 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -2340,7 +2336,6 @@ createNode transform -n "R_arm_3_average_pos_y_locator" -p "R_arm_3_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" 5.8009153036664429e-15 2.042920571119851 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -2386,7 +2381,6 @@ createNode transform -n "R_arm_3_average_neg_y_locator" -p "R_arm_3_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -1.5876189252139739e-14 -2.0829965361676752 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -2432,7 +2426,6 @@ createNode transform -n "R_arm_3_average_pos_z_locator" -p "R_arm_3_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" 9.783840404509192e-15 1.0547118733938975e-15 1.9007694850286756 ;
-	setAttr -l on ".ty";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -2478,7 +2471,6 @@ createNode transform -n "R_arm_3_average_neg_z_locator" -p "R_arm_3_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -1.7194579093882112e-14 7.7993167479917279e-15 -1.4323258302839079 ;
-	setAttr -l on ".ty";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -2972,7 +2964,6 @@ createNode transform -n "R_leg_1_average_neg_y_locator" -p "R_leg_1_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.8 -8.877046232569306 9.8965974304476786e-16 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -3018,7 +3009,6 @@ createNode transform -n "R_leg_1_average_neg_z_locator" -p "R_leg_1_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -5.8347424114479938e-15 -9.7491459349896519e-16 -6.3939576252041581 ;
-	setAttr -l on ".ty";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -3138,7 +3128,6 @@ createNode transform -n "R_leg_2_average_pos_y_locator" -p "R_leg_2_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -1.0588752097362431e-14 4.4705670068484107 2.6124935548210715e-15 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -3184,7 +3173,6 @@ createNode transform -n "R_leg_2_average_neg_y_locator" -p "R_leg_2_average_grou
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -1.5876189252139739e-14 -4.5138442086209976 5.8286708792820718e-16 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -3450,7 +3438,6 @@ createNode transform -n "R_leg_heel_average_neg_y_locator" -p "R_leg_heel_averag
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.12671666296572903 -2.51260872186187 6.2580149395863316e-16 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -5394,7 +5381,6 @@ createNode transform -n "R_thumb_2_average_pos_y_locator" -p "R_thumb_2_average_
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" 0.11090383621929334 0.8211616936641164 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -5507,7 +5493,6 @@ createNode transform -n "R_thumb_3_average_pos_y_locator" -p "R_thumb_3_average_
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" 0.0017840724966049493 0.75350936112642941 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -5622,7 +5607,6 @@ createNode transform -n "R_index_1_average_pos_y_locator" -p "R_index_1_average_
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.64530546362919949 1.0337802002584784 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -5735,7 +5719,6 @@ createNode transform -n "R_index_2_average_pos_y_locator" -p "R_index_2_average_
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.12394246366829975 0.69770538871084575 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -5849,7 +5832,6 @@ createNode transform -n "R_index_3_average_pos_y_locator" -p "R_index_3_average_
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" 0.038658416637787241 0.44512946568378453 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -5966,7 +5948,6 @@ createNode transform -n "R_middle_1_average_pos_y_locator" -p "R_middle_1_averag
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.30736818617364747 1.1821102825108074 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -6082,7 +6063,6 @@ createNode transform -n "R_middle_2_average_pos_y_locator" -p "R_middle_2_averag
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.05936371384328254 0.66761551579369893 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -6199,7 +6179,6 @@ createNode transform -n "R_middle_3_average_pos_y_locator" -p "R_middle_3_averag
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.11178224391687053 0.6162972360797454 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -6313,7 +6292,6 @@ createNode transform -n "R_ring_1_average_pos_y_locator" -p "R_ring_1_average_gr
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.44262851688029059 1.1674617349126999 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -6426,7 +6404,6 @@ createNode transform -n "R_ring_2_average_pos_y_locator" -p "R_ring_2_average_gr
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" 0.002156555556098283 0.71485114192017818 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -6539,7 +6516,6 @@ createNode transform -n "R_ring_3_average_pos_y_locator" -p "R_ring_3_average_gr
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.2393277591380425 0.59547923316716833 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -6654,7 +6630,6 @@ createNode transform -n "R_pinky_1_average_pos_y_locator" -p "R_pinky_1_average_
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.35997225062986615 1.0044903805282093 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -6768,7 +6743,6 @@ createNode transform -n "R_pinky_2_average_pos_y_locator" -p "R_pinky_2_average_
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.17060329208322855 0.67747346636244288 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -6882,7 +6856,6 @@ createNode transform -n "R_pinky_3_average_pos_y_locator" -p "R_pinky_3_average_
 	addAttr -ci true -k true -sn "speedOutterZ" -ln "speedOutterZ" -at "double" -p "speedOutter";
 	setAttr -l on -k off ".v";
 	setAttr ".t" -type "double3" -0.086662166600490309 0.52696626109587896 0 ;
-	setAttr -l on ".tz";
 	setAttr -l on -k off ".rx";
 	setAttr -l on -k off ".ry";
 	setAttr -l on -k off ".rz";
@@ -22600,11 +22573,11 @@ createNode multDL -n "R_leg_ik_polevector_control_helper_multDoubleLinear";
 	rename -uid "10699B37-4966-8A8F-C6AA-EFB5B06DFCD8";
 	setAttr ".i2" -1;
 createNode lightLinker -s -n "lightLinker1";
-	rename -uid "23CCAB03-430D-32DA-EE25-0AA0BEE46665";
+	rename -uid "4FE27BA3-42D7-E418-236A-F28D386B1F1A";
 	setAttr -s 2 ".lnk";
 	setAttr -s 2 ".slnk";
 createNode shapeEditorManager -n "shapeEditorManager";
-	rename -uid "1F5908AD-4B16-20D7-7D14-E9AD6D1F2EEF";
+	rename -uid "A757D31C-43FA-9859-6743-40A2EC45FD72";
 	setAttr -s 9 ".bsdt";
 	setAttr ".bsdt[0].bscd" -type "Int32Array" 0 ;
 	setAttr ".bsdt[1].bscd" -type "Int32Array" 0 ;
@@ -22623,18 +22596,18 @@ createNode shapeEditorManager -n "shapeEditorManager";
 	setAttr ".bsdt[8].bscd" -type "Int32Array" 0 ;
 	setAttr ".bsdt[8].bspi" 7;
 createNode poseInterpolatorManager -n "poseInterpolatorManager";
-	rename -uid "BEBDB1AA-47C1-5D5A-BA85-E6AE39A579DB";
+	rename -uid "0993C1CC-4CC4-DC5F-214F-628952D7CAAD";
 	setAttr -s 2 ".tpdt";
 	setAttr ".tpdt[0].tpcd" -type "Int32Array" 2 -1 0 ;
 	setAttr ".tpdt[1].tpcd" -type "Int32Array" 0 ;
 	setAttr ".tpdt[1].tpdn" -type "string" "chr_abendis_MDL_Model_v010_fix";
 createNode displayLayerManager -n "layerManager";
-	rename -uid "F6C98A42-4F2E-45F6-B1F8-B79F07DD6484";
+	rename -uid "2A72680B-4E49-19C0-7BE8-F2BDEBA0E0BB";
 createNode displayLayer -n "defaultLayer";
 	rename -uid "9E8B42AB-4BF5-DAB9-7C6A-E5AA0822CA3A";
 	setAttr ".ufem" -type "stringArray" 0  ;
 createNode renderLayerManager -n "renderLayerManager";
-	rename -uid "A7578D24-42A3-7C8E-B105-E78C9BB6FA9E";
+	rename -uid "FD83722C-4F3F-CB9F-252C-528F3A7B64F9";
 createNode renderLayer -n "defaultRenderLayer";
 	rename -uid "4CFE04FF-4860-69A8-4D68-BD989CFA5CAF";
 	setAttr ".g" yes;
@@ -46817,15 +46790,15 @@ connectAttr "L_leg_2_bendRig_planeShape.iog" ":initialShadingGroup.dsm" -na;
 connectAttr "R_leg_1_bendRig_planeShape.iog" ":initialShadingGroup.dsm" -na;
 connectAttr "R_leg_2_bendRig_planeShape.iog" ":initialShadingGroup.dsm" -na;
 connectAttr "ikSCsolver1.msg" ":ikSystem.sol" -na;
-dataStructure -fmt "raw" -as "name=keyValueStructure:string=value";
 dataStructure -fmt "raw" -as "name=faceConnectMarkerStructure:bool=faceConnectMarker:string[200]=faceConnectOutputGroups";
+dataStructure -fmt "raw" -as "name=Offset:float[3]=value";
+dataStructure -fmt "raw" -as "name=DiffArea:float=value";
+dataStructure -fmt "raw" -as "name=faceConnectOutputStructure:bool=faceConnectOutput:string[200]=faceConnectOutputAttributes:string[200]=faceConnectOutputGroups";
 dataStructure -fmt "raw" -as "name=OrgStruct:float[3]=Origin Point";
 dataStructure -fmt "raw" -as "name=idStructure:int32=ID";
-dataStructure -fmt "raw" -as "name=Curvature:float=mean:float=gaussian:float=ABS:float=RMS";
-dataStructure -fmt "raw" -as "name=DiffArea:float=value";
-dataStructure -fmt "raw" -as "name=Offset:float[3]=value";
 dataStructure -fmt "raw" -as "name=OffStruct:float=Offset";
 dataStructure -fmt "raw" -as "name=IdStruct:int32=ID";
-dataStructure -fmt "raw" -as "name=faceConnectOutputStructure:bool=faceConnectOutput:string[200]=faceConnectOutputAttributes:string[200]=faceConnectOutputGroups";
 dataStructure -fmt "raw" -as "name=DiffEdge:float=value";
+dataStructure -fmt "raw" -as "name=Curvature:float=mean:float=gaussian:float=ABS:float=RMS";
+dataStructure -fmt "raw" -as "name=keyValueStructure:string=value";
 // End of biped_body_template.ma
