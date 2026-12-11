@@ -72,34 +72,38 @@ for index, uv_pin in enumerate(new_uv_pins):
     suffix = "" if index == 0 else str(index + 1)
     cmds.rename(uv_pin, control_name + "_uvPin" + suffix)
 
-control_parent = control.getParent()
-attachment = proxy.create(
-    "transform", control_name + "_skinned"
-)
-cmds.matchTransform(str(attachment), str(control))
-attachment | control
-
-if control_parent:
-    cmds.parent(str(attachment), str(control_parent))
+if @addParent:
+    attachment = proxy.create("transform", control_name + "_skinned", parent=control.getParent())
+    cmds.matchTransform(str(attachment), str(control))
+    attachment | control
+else:
+    attachment = control
 
 cmds.parentConstraint(str(rivet), str(attachment), maintainOffset=True)]]></run>
 <doc><![CDATA[## Summary
-Creates a small plane at the control's current world position, skins it to the source mesh influences, copies the skin weights, then uses Maya's Rivet command to create a surface locator. A parentConstraint drives an offset group above the control from that locator.
+Builds a "skinned rivet" attachment that makes a control follow the deformation of a skinned mesh surface. It generates a small plane at the control's position, transfers the source mesh's skin weights onto it, uses Maya's Rivet command to create a locator on a deforming vertex, then parent-constrains the control to that locator so it inherits the mesh's skin deformation.
 
 ## Inputs
-- **mesh**: Transform of the skinned polygon mesh.
-- **control**: Transform to attach to the skinned surface.
+- **`mesh`**: Transform of the source skinned mesh. Used to locate the existing `skinCluster`, extract its influence list, and copy skin weights from it onto the generated plane. Must have a visible mesh shape and an existing skin cluster with at least one influence.
+- **`control`**: Transform node that will be driven by the resulting rivet. Its name is used as a prefix for all generated nodes, and its world matrix defines the placement/orientation of the generated plane.
+- **`addParent`**: Boolean flag controlling the parenting strategy. When `True`, a new transform (`<control>_skinned`) is created as the control's parent and becomes the constrained target, keeping the original control transform intact within a nested hierarchy. When `False`, the control itself is directly parent-constrained.
 
 ## Outputs
-- **Plane and skinCluster**: The control-named plane carries copied weights from the source mesh.
-- **Rivet locator**: Created by Maya's Rivet command and renamed to `<control>_rivet`.
-- **UV pin**: Created by the Rivet command and renamed to `<control>_uvPin`.
-- **Attachment group and constraint**: A group above the control is driven by `<control>_rivet_parentConstraint`. The group's original parent and the control's world transform are preserved.
+- **Rivet Locator (`<control>_rivet`)**: Locator produced by the Rivet command on the plane's first vertex. Its transform is reset to the identity matrix and `inheritsTransform` is disabled so it follows only the skin deformation pin.
+- **Skinned Plane (`<control>_skinPlane`)**: Temporary poly plane skinned with the source influences; its construction history is deleted and it is parented under the rivet.
+- **Target Skin Cluster (`<control>_skinCluster`)**: New skin cluster on the plane whose weights are copied from the source using `closestPoint` surface association and `oneToOne`/`name` influence matching.
+- **UV Pins (`<control>_uvPin`, `<control>_uvPin2`, ...)**: uvPin nodes generated alongside the Rivet, renamed per-instance to avoid collisions.
+- **Attachment Transform (`<control>_skinned`)**: Optionally created intermediate parent of the control, which carries the parent constraint to the rivet (`maintainOffset`).
 
 ## Usage
-Set the `mesh` and `control` inputs, then run the module. The control remains under its attachment group and follows the rivet locator as the skinned plane deforms.]]></doc>
+- Assign the **`mesh`** input to an already-skinned mesh transform and the **`control`** input to the transform you want to follow the mesh's deformation.
+- Set **`addParent`** to `True` if you want to preserve the control's own transform and insert it under a new `<control>_skinned` parent; leave it `False` to constrain the control directly.
+- Run the module — it locates the source `skinCluster`, generates the plane, copies weights via `closestPoint`, and executes the `Rivet` MEL command on `f[0]`.
+- After execution, the generated rivet (with `inheritsTransform` off) drives the constrained control through a `parentConstraint` set with `maintainOffset`, so positions match at build time.
+- Ensure the Rivet command is available and that the mesh has valid per-vertex skin weights, since weight transfer relies on closest-point association between the source and the single-quad plane.]]></doc>
 <attributes>
-<attr name="mesh" template="lineEditAndButton" category="Inputs" connect=""><![CDATA[{"value": "Cloth_geo", "placeholder": "Maya node", "buttonCommand": "import maya.cmds as cmds \nls = cmds.ls(sl=True)\nvalue = ls[0] if ls else \"\"", "buttonLabel": "<", "buttonEnabled": true, "min": 0, "max": 100, "validator": 0, "default": "value"}]]></attr>
+<attr name="mesh" template="lineEditAndButton" category="Inputs" connect=""><![CDATA[{"value": "Scarf_geo", "placeholder": "Maya node", "buttonCommand": "import maya.cmds as cmds \nls = cmds.ls(sl=True)\nvalue = ls[0] if ls else \"\"", "buttonLabel": "<", "buttonEnabled": true, "min": 0, "max": 100, "validator": 0, "default": "value"}]]></attr>
 <attr name="control" template="lineEditAndButton" category="Inputs" connect=""><![CDATA[{"value": "pCube1", "placeholder": "Maya node", "buttonCommand": "import maya.cmds as cmds \nls = cmds.ls(sl=True)\nvalue = ls[0] if ls else \"\"", "buttonLabel": "<", "buttonEnabled": true, "min": 0, "max": 100, "validator": 0, "default": "value"}]]></attr>
+<attr name="addParent" template="checkBox" category="Inputs" connect=""><![CDATA[{"checked": true, "default": "checked"}]]></attr>
 </attributes>
 </module>
