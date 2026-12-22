@@ -669,9 +669,10 @@ def convertParentToParentOffsetMatrix(node):
 
 def getChainByName(nodeName, *, type="transform"):
     """Return a list of nodes that share the same prefix and suffix as the given node name."""
-    r = re.search(f"(\\w+)_\\d+(_\\w+)", nodeName)
+    namespace, separator, localName = nodeName.rsplit("|", 1)[-1].rpartition(":")
+    r = re.search(r"(\w+)_\d+(_\w+)", localName)
     if not r:
         return
-        
+
     prefix, suffix = r.groups()
-    return cmds.ls(prefix+f"*{suffix}", type=type)
+    return cmds.ls(f"{namespace}{separator}{prefix}*{suffix}", type=type)
