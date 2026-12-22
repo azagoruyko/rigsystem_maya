@@ -665,3 +665,13 @@ def convertParentToParentOffsetMatrix(node):
 
     if node.type() == "joint":
         freezeJoints([node])
+
+
+def getChainByName(nodeName, *, type="transform"):
+    """Return a list of nodes that share the same prefix and suffix as the given node name."""
+    r = re.search(f"(\\w+)_\\d+(_\\w+)", nodeName)
+    if not r:
+        return
+        
+    prefix, suffix = r.groups()
+    return cmds.ls(prefix+f"*{suffix}", type=type)
