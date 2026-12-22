@@ -27,6 +27,7 @@ from . import editFKwithIK
 
 from rigsystem.rig_utils.general import (
     copyAttrs,
+    getChainByName,
     resetControl,
     resetControls,
     selectControls,
@@ -133,6 +134,11 @@ def simpleMirror(object):
 
 def addDefaultMenu(menu, object):
     """Add default control menu items (mirror, follow, reset, etc.) and dynamic parent menu."""
+    if any(getChainByName(node) for node in cmds.ls(sl=True) or []):
+        chainMenu = menu.addChild("Select chain", icon="selectByHierarchy.png")
+        chainMenu.addChild("All", selectChains)
+        chainMenu.addChild("Root", selectChainRoots)
+
     if object.endswith("_control"):  # menu for controls only
 
         if not menu.find("Mirror"):
@@ -182,6 +188,30 @@ def addDefaultMenu(menu, object):
     if not dynamicParentMenu.isEmpty():
         menu.addChild("-")
         menu.mergeMenu(dynamicParentMenu)
+
+
+def selectedChains():
+    """Yield the named chain of each selected object with a match."""
+    for selected in cmds.ls(sl=True) or []:
+        chain = getChainByName(selected)
+        if chain:
+            yield chain
+
+
+def selectChains():
+    """Add all members of the selected objects' chains to the selection."""
+    nodes = {node for chain in selectedChains() for node in chain}
+    if nodes:
+        cmds.select(sorted(nodes), add=True)
+
+
+def selectChainRoots():
+    """Replace the selection with the first member of each selected chain."""
+    nodes = {chain[0] for chain in selectedChains()}
+    if nodes:
+        cmds.select(sorted(nodes), replace=True)
+    else:
+        cmds.select(clear=True)
 
 
 def saveAnimationClip(object, choosePath=False):
