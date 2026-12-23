@@ -1,6 +1,6 @@
 //Maya ASCII 2026 scene
 //Name: biped_body_template.ma
-//Last modified: Mon, Dec 07, 2026 06:00:15 PM
+//Last modified: Wed, Dec 23, 2026 04:33:20 PM
 //Codeset: 1251
 requires maya "2026";
 requires -nodeType "skeleposer" "skeleposer" "Unknown";
@@ -8,21 +8,20 @@ requires "stereoCamera" "10.0";
 requires -nodeType "simpleSelector" -nodeType "renderSetupLayer" -nodeType "renderSetup"
 		 -nodeType "collection" -nodeType "renderSettingsCollection" -nodeType "absOverride"
 		 -nodeType "absUniqueOverride" "renderSetup.py" "1.0";
-requires "stereoCamera" "10.0";
 currentUnit -l centimeter -a degree -t ntsc;
 fileInfo "application" "maya";
 fileInfo "product" "Maya 2026";
 fileInfo "version" "2026";
 fileInfo "cutIdentifier" "202510291147-60ec9eda33";
 fileInfo "osv" "Windows 11 Home v2009 (Build: 26300)";
-fileInfo "UUID" "954469B7-48D7-F8BA-691E-1BA039538C90";
+fileInfo "UUID" "69563F64-4AE1-F868-8C1B-4EAD85995053";
 createNode transform -s -n "persp";
 	rename -uid "8DCF4356-4D3E-3DFF-4277-379CE6A38D01";
 	setAttr ".v" no;
 	setAttr -s 3 ".rlio";
 	setAttr -s 3 ".rlio";
-	setAttr ".t" -type "double3" 21.437498541512433 137.4210700930139 68.16357894517509 ;
-	setAttr ".r" -type "double3" -379.66058509091476 -2151.3119827344667 2.0109209896107122e-16 ;
+	setAttr ".t" -type "double3" 30.843263498611513 147.43787976378306 151.61018178544566 ;
+	setAttr ".r" -type "double3" -386.26058509091212 -2146.1119827344528 8.1908317351778934e-16 ;
 	setAttr ".s" -type "double3" 0.00095447319492794331 0.00095447319492794331 0.00095447319492794331 ;
 	setAttr ".rp" -type "double3" 3.8239801283091031e-16 7.2340535421518455e-15 4.1921411130764298e-15 ;
 	setAttr ".rpt" -type "double3" 4.1037838398213399e-14 -8.074836772898577e-15 -2.0555281800315892e-14 ;
@@ -31,7 +30,7 @@ createNode camera -s -n "perspShape" -p "persp";
 	rename -uid "A6BC27AA-453E-F4CE-2D57-C0A1FFD6CDEF";
 	setAttr -k off ".v" no;
 	setAttr ".fl" 34.999999999999979;
-	setAttr ".coi" 75.670702745634884;
+	setAttr ".coi" 155.06791567536555;
 	setAttr ".imn" -type "string" "persp";
 	setAttr ".den" -type "string" "persp_depth";
 	setAttr ".man" -type "string" "persp_mask";
@@ -22573,11 +22572,11 @@ createNode multDL -n "R_leg_ik_polevector_control_helper_multDoubleLinear";
 	rename -uid "10699B37-4966-8A8F-C6AA-EFB5B06DFCD8";
 	setAttr ".i2" -1;
 createNode lightLinker -s -n "lightLinker1";
-	rename -uid "4FE27BA3-42D7-E418-236A-F28D386B1F1A";
+	rename -uid "7D5EBA65-4553-8198-E679-B9A403F7C44A";
 	setAttr -s 2 ".lnk";
 	setAttr -s 2 ".slnk";
 createNode shapeEditorManager -n "shapeEditorManager";
-	rename -uid "A757D31C-43FA-9859-6743-40A2EC45FD72";
+	rename -uid "DEE6F49B-4278-CCF1-79D7-8EA094BE28E4";
 	setAttr -s 9 ".bsdt";
 	setAttr ".bsdt[0].bscd" -type "Int32Array" 0 ;
 	setAttr ".bsdt[1].bscd" -type "Int32Array" 0 ;
@@ -22596,18 +22595,18 @@ createNode shapeEditorManager -n "shapeEditorManager";
 	setAttr ".bsdt[8].bscd" -type "Int32Array" 0 ;
 	setAttr ".bsdt[8].bspi" 7;
 createNode poseInterpolatorManager -n "poseInterpolatorManager";
-	rename -uid "0993C1CC-4CC4-DC5F-214F-628952D7CAAD";
+	rename -uid "23975918-4F12-A84B-4ACD-AEAA80E6A780";
 	setAttr -s 2 ".tpdt";
 	setAttr ".tpdt[0].tpcd" -type "Int32Array" 2 -1 0 ;
 	setAttr ".tpdt[1].tpcd" -type "Int32Array" 0 ;
 	setAttr ".tpdt[1].tpdn" -type "string" "chr_abendis_MDL_Model_v010_fix";
 createNode displayLayerManager -n "layerManager";
-	rename -uid "2A72680B-4E49-19C0-7BE8-F2BDEBA0E0BB";
+	rename -uid "12B29188-48ED-3E2F-8BD2-6BBBD2848FB0";
 createNode displayLayer -n "defaultLayer";
 	rename -uid "9E8B42AB-4BF5-DAB9-7C6A-E5AA0822CA3A";
 	setAttr ".ufem" -type "stringArray" 0  ;
 createNode renderLayerManager -n "renderLayerManager";
-	rename -uid "FD83722C-4F3F-CB9F-252C-528F3A7B64F9";
+	rename -uid "B28AB0FA-4B54-F808-058C-EC8D796D255F";
 createNode renderLayer -n "defaultRenderLayer";
 	rename -uid "4CFE04FF-4860-69A8-4D68-BD989CFA5CAF";
 	setAttr ".g" yes;
@@ -38402,14 +38401,12 @@ connectAttr "L_leg_2_average_pos_y_transform.pm" "L_leg_2_average_pos_y_joint_pa
 		;
 connectAttr "L_leg_2_average_pos_y_joint_parentConstraint1.w0" "L_leg_2_average_pos_y_joint_parentConstraint1.tg[0].tw"
 		;
-connectAttr "body_skeleposer.outputTranslates[12]" "L_leg_2_twist_2_joint.t";
 connectAttr "L_leg_2_twist_2_joint_parentConstraint1.ctx" "L_leg_2_twist_2_joint.tx"
 		;
 connectAttr "L_leg_2_twist_2_joint_parentConstraint1.cty" "L_leg_2_twist_2_joint.ty"
 		;
 connectAttr "L_leg_2_twist_2_joint_parentConstraint1.ctz" "L_leg_2_twist_2_joint.tz"
 		;
-connectAttr "body_skeleposer.outputRotates[12]" "L_leg_2_twist_2_joint.r";
 connectAttr "L_leg_2_twist_2_joint_parentConstraint1.crx" "L_leg_2_twist_2_joint.rx"
 		;
 connectAttr "L_leg_2_twist_2_joint_parentConstraint1.cry" "L_leg_2_twist_2_joint.ry"
@@ -38878,14 +38875,12 @@ connectAttr "R_leg_2_average_pos_y_transform.pm" "R_leg_2_average_pos_y_joint_pa
 		;
 connectAttr "R_leg_2_average_pos_y_joint_parentConstraint1.w0" "R_leg_2_average_pos_y_joint_parentConstraint1.tg[0].tw"
 		;
-connectAttr "body_skeleposer.outputTranslates[13]" "R_leg_2_twist_2_joint.t";
 connectAttr "R_leg_2_twist_2_joint_parentConstraint1.ctx" "R_leg_2_twist_2_joint.tx"
 		;
 connectAttr "R_leg_2_twist_2_joint_parentConstraint1.cty" "R_leg_2_twist_2_joint.ty"
 		;
 connectAttr "R_leg_2_twist_2_joint_parentConstraint1.ctz" "R_leg_2_twist_2_joint.tz"
 		;
-connectAttr "body_skeleposer.outputRotates[13]" "R_leg_2_twist_2_joint.r";
 connectAttr "R_leg_2_twist_2_joint_parentConstraint1.crx" "R_leg_2_twist_2_joint.rx"
 		;
 connectAttr "R_leg_2_twist_2_joint_parentConstraint1.cry" "R_leg_2_twist_2_joint.ry"
@@ -46790,15 +46785,15 @@ connectAttr "L_leg_2_bendRig_planeShape.iog" ":initialShadingGroup.dsm" -na;
 connectAttr "R_leg_1_bendRig_planeShape.iog" ":initialShadingGroup.dsm" -na;
 connectAttr "R_leg_2_bendRig_planeShape.iog" ":initialShadingGroup.dsm" -na;
 connectAttr "ikSCsolver1.msg" ":ikSystem.sol" -na;
-dataStructure -fmt "raw" -as "name=faceConnectMarkerStructure:bool=faceConnectMarker:string[200]=faceConnectOutputGroups";
 dataStructure -fmt "raw" -as "name=Offset:float[3]=value";
+dataStructure -fmt "raw" -as "name=DiffEdge:float=value";
 dataStructure -fmt "raw" -as "name=DiffArea:float=value";
-dataStructure -fmt "raw" -as "name=faceConnectOutputStructure:bool=faceConnectOutput:string[200]=faceConnectOutputAttributes:string[200]=faceConnectOutputGroups";
-dataStructure -fmt "raw" -as "name=OrgStruct:float[3]=Origin Point";
 dataStructure -fmt "raw" -as "name=idStructure:int32=ID";
 dataStructure -fmt "raw" -as "name=OffStruct:float=Offset";
-dataStructure -fmt "raw" -as "name=IdStruct:int32=ID";
-dataStructure -fmt "raw" -as "name=DiffEdge:float=value";
-dataStructure -fmt "raw" -as "name=Curvature:float=mean:float=gaussian:float=ABS:float=RMS";
 dataStructure -fmt "raw" -as "name=keyValueStructure:string=value";
+dataStructure -fmt "raw" -as "name=IdStruct:int32=ID";
+dataStructure -fmt "raw" -as "name=faceConnectMarkerStructure:bool=faceConnectMarker:string[200]=faceConnectOutputGroups";
+dataStructure -fmt "raw" -as "name=faceConnectOutputStructure:bool=faceConnectOutput:string[200]=faceConnectOutputAttributes:string[200]=faceConnectOutputGroups";
+dataStructure -fmt "raw" -as "name=OrgStruct:float[3]=Origin Point";
+dataStructure -fmt "raw" -as "name=Curvature:float=mean:float=gaussian:float=ABS:float=RMS";
 // End of biped_body_template.ma
