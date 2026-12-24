@@ -16,10 +16,6 @@ def _copyAttr(source, destination, attr):
     proxy.node(destination).attr(attr).set(proxy.node(source).attr(attr).get())
 
 
-def _worldPosition(node):
-    return taxis(proxy.node(node).worldMatrix[0].get())
-
-
 def _modulePlug(moduleInfo, name):
     plug = moduleInfo.node.attr(name)
     if cmds.getAttr(plug, type=True) == "message":
@@ -222,6 +218,8 @@ def quadLeg_kinematicSwitch(moduleInfo):
 
 def limb_kinematicSwitch(moduleInfo):
     """Sync IK/FK transforms and switch limb ikfk; handle pole vector and scale factors."""
+    worldPosition = lambda node: taxis(proxy.node(node).worldMatrix[0].get())
+    
     ikfk = _modulePlug(moduleInfo, "ikfk")
 
     if ikfk.get() > 0.5:
@@ -241,10 +239,10 @@ def limb_kinematicSwitch(moduleInfo):
         _modulePlug(moduleInfo, "snap").set(0)
 
         # find polevector position
-        dist = (_worldPosition(switcher_polevector) - _worldPosition(fk2)).length()
-        vec = (_worldPosition(fk1) - _worldPosition(fk2)).normal() + (_worldPosition(fk3) - _worldPosition(fk2)).normal()
+        dist = (worldPosition(switcher_polevector) - worldPosition(fk2)).length()
+        vec = (worldPosition(fk1) - worldPosition(fk2)).normal() + (worldPosition(fk3) - worldPosition(fk2)).normal()
         if vec.length() > 0.001:
-            pos = _worldPosition(fk2) - vec.normal() * dist
+            pos = worldPosition(fk2) - vec.normal() * dist
             cmds.xform(polevector, ws=True, t=(pos.x, pos.y, pos.z))
         else:
             cmds.setAttr(polevector.translate, *cmds.getAttr(switcher_polevector.translate)[0])
@@ -256,15 +254,15 @@ def limb_kinematicSwitch(moduleInfo):
         ik.stretch.set(0)
 
         options = moduleInfo.getAttr("options").node
-        fk_1_len = (_worldPosition(fk2) - _worldPosition(fk1)).length()
-        fk_2_len = (_worldPosition(fk3) - _worldPosition(fk2)).length()
+        fk_1_len = (worldPosition(fk2) - worldPosition(fk1)).length()
+        fk_2_len = (worldPosition(fk3) - worldPosition(fk2)).length()
 
         ik1 = moduleInfo.getAttr("ik1_joint").node
         ik2 = moduleInfo.getAttr("ik2_joint").node
         ik3 = moduleInfo.getAttr("ik3_joint").node
 
-        ik_1_len = (_worldPosition(ik2) - _worldPosition(ik1)).length()
-        ik_2_len = (_worldPosition(ik3) - _worldPosition(ik2)).length()
+        ik_1_len = (worldPosition(ik2) - worldPosition(ik1)).length()
+        ik_2_len = (worldPosition(ik3) - worldPosition(ik2)).length()
 
         for attr, fkLength, ikLength in (("scaleFactor1x", fk_1_len, ik_1_len), ("scaleFactor2x", fk_2_len, ik_2_len)):
             plug = options.attr(attr)
