@@ -45,11 +45,6 @@ def gizmoChange(msg, plug, otherPlug, data):
             setWorldMatrixWithoutUndo(ctrl, offset*gizmoMat)
 
     
-def removeGizmoCallback(callbackId):
-    """Remove the gizmo attribute callback and persistent selection scriptJob (scene change)."""
-    om.MMessage.removeCallback(callbackId)
-
-
 def makeGizmo():
     selected = cmds.ls(sl=True, type="transform", long=True) or []
     if not selected:
@@ -80,8 +75,14 @@ def makeGizmo():
     data = {"gizmo": gizmo, "controls": selected, "offsets": offsets}
     callbackId = om.MNodeMessage.addAttributeChangedCallback(gizmoPath.node(), gizmoChange, data)
     
-    cmds.scriptJob(e=["NewSceneOpened", lambda *args: removeGizmoCallback(callbackId)], ro=True)
-    cmds.scriptJob(e=["SceneOpened", lambda *args: removeGizmoCallback(callbackId)], ro=True)
+    def removeGizmoCallback(*args):
+        nonlocal callbackId
+        if callbackId is not None:
+            om.MMessage.removeCallback(callbackId)
+            callbackId = None
+
+    cmds.scriptJob(e=["NewSceneOpened", removeGizmoCallback], ro=True)
+    cmds.scriptJob(e=["SceneOpened", removeGizmoCallback], ro=True)
     
     cmds.setToolTo('moveSuperContext')
-    print("Gizmo created")
+    cmds.inViewMessage(amg="Selection Gizmo Active", pos='topCenter', fade=True, alpha=.8, t=3)
