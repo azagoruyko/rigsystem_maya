@@ -380,22 +380,48 @@ def makeMenuByModuleInfo(moduleInfo, object):
     return menu
 
 
+def makeBakeLocators(controls):
+    """Create and select a bake locator for each eligible control."""
+    locators = [makeBakeLocator(ctrl) for ctrl in controls if hasDynamicParent(ctrl) and not ctrl.hasAttr("bakeSource")]
+    if locators:
+        cmds.select(locators, replace=True)
+
+
+def bakeSelectedLocators(controls):
+    """Bake each linked source onto its selected locator."""
+    locators = []
+    for locator in controls:
+        if not locator.hasAttr("bakeSource"):
+            continue
+
+        sources = locator.bakeSource.inputs()
+        if sources:
+            bakeToDynamicParent(sources[0].node, locator)
+            locators.append(locator)
+
+    if locators:
+        cmds.select(locators, replace=True)
+
+
 def makeDynamicParentMenu(object):
     """Build menu for dynamic parent switch and bake."""
     menu = Menu()
 
     control = proxy.node(object)
+    selected = cmds.ls(sl=True, type="transform", long=True) or []
+    controls = proxy.nodes(dict.fromkeys(sourceControl(node) for node in selected))
     if control.hasAttr("bakeSource"):
-        if control.mdagpath.fullPathName() in cmds.ls(sl=True, long=True):
-            sources = control.bakeSource.inputs()
-            if sources:
-                command = partial(bakeToDynamicParent, sources[0].node, control)
-                menu.addChild("Bake and Set as Dynamic Parent", command, icon="appendCache.png")
+        if control in controls and control.bakeSource.inputs():
+            command = partial(bakeSelectedLocators, controls)
+            menu.addChild("Bake and Set as Dynamic Parent", command, icon="appendCache.png")
 
         return menu
 
     if hasDynamicParent(object):
-        menu.addChild("Make Bake Locator", partial(makeBakeLocator, object), icon="locator.png")
+        if control not in controls:
+            controls.append(control)
+
+        menu.addChild("Make Bake Locator", partial(makeBakeLocators, controls), icon="locator.png")
         menu.addChild("Dynamic parent Bake", partial(dynamicParentBake, object), icon="appendCache.png")
         dynamicParentMenu = menu.addChild("Dynamic parents", icon="selectByHierarchy.png")
 
