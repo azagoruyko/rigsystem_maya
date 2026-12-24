@@ -9,9 +9,7 @@ from rigsystem.rig_utils.moduleInfo import ModuleInfo, getModuleInfo
 
 cmds = proxy.cmds
 
-
-def _connectedNode(moduleInfo, name):
-    return moduleInfo.getAttr(name).node
+offsetFrame = 0.1
 
 
 def _copyAttr(source, destination, attr):
@@ -80,7 +78,7 @@ def kinematicSwitchMulti(object, startFrame=None, endFrame=None):
             continue
 
         if moduleInfo.getAttr("type") in ["leg", "quadLeg"]:
-            limb_moduleInfo = ModuleInfo(_connectedNode(moduleInfo, "limb"))
+            limb_moduleInfo = ModuleInfo(moduleInfo.getAttr("limb").node)
             ikfk = _modulePlug(limb_moduleInfo, "ikfk")
         elif moduleInfo.hasAttr("ikfk"):
             ikfk = _modulePlug(moduleInfo, "ikfk")
@@ -106,7 +104,7 @@ def kinematicSwitchMulti(object, startFrame=None, endFrame=None):
         
         else:
             if autoKeyPressed:
-                cmds.currentTime(startFrame - 1) # go to previous frame and key ikfk
+                cmds.currentTime(startFrame - offsetFrame)
                 cmds.setKeyframe(ikfk)
                 cmds.currentTime(startFrame) # return to current frame
 
@@ -139,22 +137,22 @@ def head_kinematicSwitch(moduleInfo):
     ikfk = _modulePlug(moduleInfo, "ikfk")
 
     if ikfk.get() == 1:
-        head_ik = _connectedNode(moduleInfo, "seamless_head_ik")
-        switcher_head_ik = _connectedNode(moduleInfo, "seamless_switcher_head_ik")
+        head_ik = moduleInfo.getAttr("seamless_head_ik").node
+        switcher_head_ik = moduleInfo.getAttr("seamless_switcher_head_ik").node
 
         for attr in ("translate", "rotate"):
             cmds.setAttr(head_ik.attr(attr), *cmds.getAttr(switcher_head_ik.attr(attr))[0])
 
         ikfk.set(0)
     else:
-        neck_fk = _connectedNode(moduleInfo, "seamless_neck_fk")
-        switcher_neck_fk = _connectedNode(moduleInfo, "seamless_switcher_neck_fk")
+        neck_fk = moduleInfo.getAttr("seamless_neck_fk").node
+        switcher_neck_fk = moduleInfo.getAttr("seamless_switcher_neck_fk").node
         cmds.setAttr(neck_fk.rotate, *cmds.getAttr(switcher_neck_fk.rotate)[0])
 
-        cmds.setAttr(neck_fk.scaleFactor, _connectedNode(moduleInfo, "neck_ik_joint").sx.get())
+        cmds.setAttr(neck_fk.scaleFactor, moduleInfo.getAttr("neck_ik_joint").node.sx.get())
 
-        head_fk = _connectedNode(moduleInfo, "seamless_head_fk")
-        switcher_head_fk = _connectedNode(moduleInfo, "seamless_switcher_head_fk")
+        head_fk = moduleInfo.getAttr("seamless_head_fk").node
+        switcher_head_fk = moduleInfo.getAttr("seamless_switcher_head_fk").node
         cmds.setAttr(head_fk.rotate, *cmds.getAttr(switcher_head_fk.rotate)[0])
         
         ikfk.set(1)
@@ -162,16 +160,16 @@ def head_kinematicSwitch(moduleInfo):
 
 def leg_kinematicSwitch(moduleInfo):
     """Switch leg IK/FK via limb switcher and toe sync."""
-    limb_moduleInfo = ModuleInfo(_connectedNode(moduleInfo, "limb"))
+    limb_moduleInfo = ModuleInfo(moduleInfo.getAttr("limb").node)
     ikfk = _modulePlug(limb_moduleInfo, "ikfk")
 
     if ikfk.get() == 1:
         limb_kinematicSwitch(limb_moduleInfo)
 
-        toe_ik = _connectedNode(moduleInfo, "seamless_toe_ik")
-        switcher_toe_ik = _connectedNode(moduleInfo, "seamless_switcher_toe_ik")
+        toe_ik = moduleInfo.getAttr("seamless_toe_ik").node
+        switcher_toe_ik = moduleInfo.getAttr("seamless_switcher_toe_ik").node
 
-        resetControl(_connectedNode(moduleInfo, "footroll"))
+        resetControl(moduleInfo.getAttr("footroll").node)
 
         for attr in ("rx", "ry", "rz"):
             if toe_ik.attr(attr).get(settable=True):
@@ -181,10 +179,10 @@ def leg_kinematicSwitch(moduleInfo):
     else:
         limb_kinematicSwitch(limb_moduleInfo)
         
-        toe_fk = _connectedNode(moduleInfo, "seamless_toe_fk")
-        switcher_toe_fk = _connectedNode(moduleInfo, "seamless_switcher_toe_fk")
+        toe_fk = moduleInfo.getAttr("seamless_toe_fk").node
+        switcher_toe_fk = moduleInfo.getAttr("seamless_switcher_toe_fk").node
 
-        resetControl(_connectedNode(moduleInfo, "footroll"))
+        resetControl(moduleInfo.getAttr("footroll").node)
 
         for attr in ("rx", "ry", "rz"):
             if toe_fk.attr(attr).get(settable=True):
@@ -195,14 +193,14 @@ def leg_kinematicSwitch(moduleInfo):
 
 def quadLeg_kinematicSwitch(moduleInfo):
     """Switch quad leg IK/FK via limb and footroll."""
-    limb_moduleInfo = ModuleInfo(_connectedNode(moduleInfo, "limb"))
+    limb_moduleInfo = ModuleInfo(moduleInfo.getAttr("limb").node)
     ikfk = _modulePlug(limb_moduleInfo, "ikfk")
 
     if ikfk.get() == 1:
         limb_kinematicSwitch(limb_moduleInfo)
 
-        footroll = _connectedNode(moduleInfo, "seamless_footroll")
-        switcher_footroll = _connectedNode(moduleInfo, "seamless_switcher_footroll")
+        footroll = moduleInfo.getAttr("seamless_footroll").node
+        switcher_footroll = moduleInfo.getAttr("seamless_switcher_footroll").node
 
         resetControl(footroll)
         for attr in ("rx", "rz"):
@@ -212,8 +210,8 @@ def quadLeg_kinematicSwitch(moduleInfo):
     else:
         limb_kinematicSwitch(limb_moduleInfo)
         
-        toe_fk = _connectedNode(moduleInfo, "seamless_toe_fk")
-        switcher_toe_fk = _connectedNode(moduleInfo, "seamless_switcher_toe_fk")
+        toe_fk = moduleInfo.getAttr("seamless_toe_fk").node
+        switcher_toe_fk = moduleInfo.getAttr("seamless_switcher_toe_fk").node
 
         for attr in ("rx", "ry", "rz"):
             if toe_fk.attr(attr).get(settable=True):
@@ -227,18 +225,18 @@ def limb_kinematicSwitch(moduleInfo):
     ikfk = _modulePlug(moduleInfo, "ikfk")
 
     if ikfk.get() > 0.5:
-        ik = _connectedNode(moduleInfo, "ik")
-        polevector = _connectedNode(moduleInfo, "polevector")
+        ik = moduleInfo.getAttr("ik").node
+        polevector = moduleInfo.getAttr("polevector").node
 
-        switcher_ik = _connectedNode(moduleInfo, "seamless_switcher_ik")
-        switcher_polevector = _connectedNode(moduleInfo, "seamless_switcher_polevector")
+        switcher_ik = moduleInfo.getAttr("seamless_switcher_ik").node
+        switcher_polevector = moduleInfo.getAttr("seamless_switcher_polevector").node
 
         for attr in ("translate", "rotate"):
             cmds.setAttr(ik.attr(attr), *cmds.getAttr(switcher_ik.attr(attr))[0])
 
-        fk1 = _connectedNode(moduleInfo, "fk1")
-        fk2 = _connectedNode(moduleInfo, "fk2")
-        fk3 = _connectedNode(moduleInfo, "fk3")
+        fk1 = moduleInfo.getAttr("fk1").node
+        fk2 = moduleInfo.getAttr("fk2").node
+        fk3 = moduleInfo.getAttr("fk3").node
 
         _modulePlug(moduleInfo, "snap").set(0)
 
@@ -257,13 +255,13 @@ def limb_kinematicSwitch(moduleInfo):
         ikStretch = ik.stretch.get()
         ik.stretch.set(0)
 
-        options = _connectedNode(moduleInfo, "options")
+        options = moduleInfo.getAttr("options").node
         fk_1_len = (_worldPosition(fk2) - _worldPosition(fk1)).length()
         fk_2_len = (_worldPosition(fk3) - _worldPosition(fk2)).length()
 
-        ik1 = _connectedNode(moduleInfo, "ik1_joint")
-        ik2 = _connectedNode(moduleInfo, "ik2_joint")
-        ik3 = _connectedNode(moduleInfo, "ik3_joint")
+        ik1 = moduleInfo.getAttr("ik1_joint").node
+        ik2 = moduleInfo.getAttr("ik2_joint").node
+        ik3 = moduleInfo.getAttr("ik3_joint").node
 
         ik_1_len = (_worldPosition(ik2) - _worldPosition(ik1)).length()
         ik_2_len = (_worldPosition(ik3) - _worldPosition(ik2)).length()
@@ -279,13 +277,13 @@ def limb_kinematicSwitch(moduleInfo):
             ik.softIK.set(0)
 
     else:
-        fk1 = _connectedNode(moduleInfo, "fk1")
-        fk2 = _connectedNode(moduleInfo, "fk2")
-        fk3 = _connectedNode(moduleInfo, "fk3")
+        fk1 = moduleInfo.getAttr("fk1").node
+        fk2 = moduleInfo.getAttr("fk2").node
+        fk3 = moduleInfo.getAttr("fk3").node
 
-        switcher_fk1 = _connectedNode(moduleInfo, "seamless_switcher_fk1")
-        switcher_fk2 = _connectedNode(moduleInfo, "seamless_switcher_fk2")
-        switcher_fk3 = _connectedNode(moduleInfo, "seamless_switcher_fk3")
+        switcher_fk1 = moduleInfo.getAttr("seamless_switcher_fk1").node
+        switcher_fk2 = moduleInfo.getAttr("seamless_switcher_fk2").node
+        switcher_fk3 = moduleInfo.getAttr("seamless_switcher_fk3").node
 
         copyAttrsSpec(switcher_fk1, fk1, ["tx", "ty", "tz", "rx", "ry", "rz"])
         copyAttrsSpec(switcher_fk2, fk2, ["tx", "ty", "tz", "rx", "ry", "rz"])
@@ -306,32 +304,48 @@ def snapSwitch(object):
         limbSnapSwitch(moduleInfo)
 
     elif moduleType == "leg":
-        limb_moduleInfo = ModuleInfo(_connectedNode(moduleInfo, "limb"))
+        limb_moduleInfo = ModuleInfo(moduleInfo.getAttr("limb").node)
         limbSnapSwitch(limb_moduleInfo)
+
+
+def _keyBeforeSwitch(plugs):
+    """Key the original values and return to the switch time."""
+    frame = cmds.currentTime(q=True)
+    cmds.currentTime(frame - offsetFrame)
+    cmds.setKeyframe(plugs)
+    cmds.currentTime(frame)
 
 
 def limbSnapSwitch(moduleInfo):
     """Toggle snap: pole to joint or IK to end joint."""
     snap = _modulePlug(moduleInfo, "snap")
-    if snap.get() == 0:
-        polevector = _connectedNode(moduleInfo, "polevector")
-        joint = _connectedNode(moduleInfo, "ik2_joint")
-        cmds.xform(polevector, ws=True, t=cmds.xform(joint, ws=True, q=True, t=True))
-        snap.set(1)
-
+    enableSnap = snap.get() == 0
+    if enableSnap:
+        control = moduleInfo.getAttr("polevector").node
+        joint = moduleInfo.getAttr("ik2_joint").node
     else:
-        ik = _connectedNode(moduleInfo, "ik")
-        joint = _connectedNode(moduleInfo, "ik3_joint")
-        cmds.xform(ik, ws=True, t=cmds.xform(joint, ws=True, q=True, t=True))
+        control = moduleInfo.getAttr("ik").node
+        joint = moduleInfo.getAttr("ik3_joint").node
+        options = moduleInfo.getAttr("options").node
 
-        sx1 = _connectedNode(moduleInfo, "ik1_joint").sx.get()
-        sx2 = _connectedNode(moduleInfo, "ik2_joint").sx.get()
+    autoKey = cmds.autoKeyframe(q=True, state=True)
+    if autoKey:
+        plugs = [str(snap), f"{control}.tx", f"{control}.ty", f"{control}.tz"]
+        if not enableSnap:
+            plugs.extend([f"{options}.scaleFactor1x", f"{options}.scaleFactor2x"])
 
-        options = _connectedNode(moduleInfo, "options")
+        _keyBeforeSwitch(plugs)
+
+    cmds.xform(control, ws=True, t=cmds.xform(joint, ws=True, q=True, t=True))
+    if not enableSnap:
+        sx1 = moduleInfo.getAttr("ik1_joint").node.sx.get()
+        sx2 = moduleInfo.getAttr("ik2_joint").node.sx.get()
         options.scaleFactor1x.set(sx1)
         options.scaleFactor2x.set(sx2)
 
-        snap.set(0)
+    snap.set(int(enableSnap))
+    if autoKey:
+        cmds.setKeyframe(plugs)
 
 
 def generateRotateOrderOffsets(dest, src, rough=0.01):
@@ -488,8 +502,16 @@ def switchAttributeSeamlessly(object, attr, value=None, startFrame=None, endFram
             cmds.delete(list(curves.values()))
 
     else:
+        autoKey = cmds.autoKeyframe(q=True, state=True)
+        if autoKey:
+            plugs = [f"{control}.{a}" for control in controlsToBake for a in bakeAttributes]
+            _keyBeforeSwitch(plugs)
+
         for controlName in controlsToBake:
             switchAttributeSeamlessly_local(controlName, attr, value)
+
+        if autoKey:
+            cmds.setKeyframe(plugs)
 
 
 def rotateOrderSwitchMulti(object, ro):

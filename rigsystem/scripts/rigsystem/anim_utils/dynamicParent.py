@@ -7,6 +7,8 @@ from .bake import getFrameRange
 
 cmds = proxy.cmds
 
+offsetFrame = 0.1
+
 dynParentKeyColor = [1, 1, 0]
 
 keyAttributes = ["dynparent", "tx", "ty", "tz", "rx", "ry", "rz"]
@@ -348,7 +350,7 @@ def dynamicParentSwitch(control, parent):
 
         else:
             if autoKey or isAnimated(controlNode.dynparent):  # key previous frame to prevent floating transition
-                cmds.currentTime(currentTime - 1)
+                cmds.currentTime(currentTime - offsetFrame)
                 cmds.setKeyframe(control, at=keyAttributes)
                 cmds.currentTime(currentTime)
 
