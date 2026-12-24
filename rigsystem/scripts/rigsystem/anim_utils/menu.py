@@ -52,16 +52,9 @@ class Menu(object):
                     return found
 
 
-    def buildIn(self, parent, beforeCommand=None):
+    def buildIn(self, parent):
         """Build this menu into the given Maya UI parent."""
         import maya.cmds as cmds
-
-        def run(command):
-            """Prepare the selection when the user invokes an action."""
-            if beforeCommand:
-                beforeCommand()
-
-            command()
 
         def buildIn_local(menu):
             for child in menu.children:
@@ -74,10 +67,10 @@ class Menu(object):
 
                     else:
                         if callable(child.command):
-                            cmds.menuItem(label=child.name, c=lambda *args, command=child.command: run(command), i=child.icon)
+                            cmds.menuItem(label=child.name, c=lambda *args, command=child.command: command(), i=child.icon)
 
                         if callable(child.altCommand):
-                            cmds.menuItem(optionBox=True, c=lambda *args, command=child.altCommand: run(command))
+                            cmds.menuItem(optionBox=True, c=lambda *args, command=child.altCommand: command())
 
             cmds.setParent("..", m=True)
 
