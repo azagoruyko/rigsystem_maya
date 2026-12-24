@@ -22,7 +22,7 @@ from .dynamicParent import (
     deleteFromDynamicParent,
     addSelectedToDynamicParent,
 )
-from .bake import spine_bakeIKtoFK, spine_bakeFKtoIK
+from .bake import bakeToDynamicParent, makeBakeLocator, spine_bakeIKtoFK, spine_bakeFKtoIK
 from . import customPivot, editFKwithIK
 
 from rigsystem.rig_utils.general import (
@@ -384,11 +384,21 @@ def makeDynamicParentMenu(object):
     """Build menu for dynamic parent switch and bake."""
     menu = Menu()
 
+    control = proxy.node(object)
+    if control.hasAttr("bakeSource"):
+        if control.mdagpath.fullPathName() in cmds.ls(sl=True, long=True):
+            sources = control.bakeSource.inputs()
+            if sources:
+                command = partial(bakeToDynamicParent, sources[0].node, control)
+                menu.addChild("Bake and Set as Dynamic Parent", command, icon="appendCache.png")
+
+        return menu
+
     if hasDynamicParent(object):
+        menu.addChild("Make Bake Locator", partial(makeBakeLocator, object), icon="locator.png")
         menu.addChild("Dynamic parent Bake", partial(dynamicParentBake, object), icon="appendCache.png")
         dynamicParentMenu = menu.addChild("Dynamic parents", icon="selectByHierarchy.png")
 
-        control = proxy.node(object)
         icon = "teRightArrow.png" if control.hasAttr("parent") and control.parent.get() == 0 else ""
         dynamicParentMenu.addChild("(no parent)", partial(dynamicParentSwitch, object, ""), icon=icon)
 

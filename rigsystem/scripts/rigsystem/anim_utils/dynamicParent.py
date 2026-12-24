@@ -3,7 +3,7 @@ import maya.mel as mel
 from rigsystem import proxy
 from rigsystem.rig_utils.general import lockTRS
 from rigsystem.rig_utils.anim import isAnimated
-from .bake import getFrameRange
+from .bake import getFrameRange, removeRedundantKeys
 
 cmds = proxy.cmds
 
@@ -359,73 +359,54 @@ def dynamicParentSwitch(control, parent):
 
 
 def dynamicParentBake(object, startFrame=None, endFrame=None):
-    """Bake dynamic parent animation to world over the given or selected timeline range."""
+    """Bake dynamic parent animation over the given, selected or playback range."""
     if startFrame is None or endFrame is None:
-        result = getFrameRange()
-        if result is None:
-            cmds.warning("dynamicParentBake: range must be selected on timeline to bake")
-            return
-        startFrame, endFrame = result
+        selected = getFrameRange() if not cmds.about(batch=True) else None
+        if startFrame is None:
+            startFrame = selected[0] if selected else cmds.playbackOptions(q=True, minTime=True)
 
-    tmpAnimCurves = {}
-    controlsToBake = []
+        if endFrame is None:
+            endFrame = selected[1] - 1 if selected else cmds.playbackOptions(q=True, maxTime=True)
 
-    autoKeyPressed = cmds.autoKeyframe(q=True, state=True)
-    if not autoKeyPressed:
-        cmds.autoKeyframe(state=True)
-
-    controlNames = list(set((cmds.ls(sl=True, type="transform") or []) + [str(object)]))
-    controlNodes = dict(zip(controlNames, proxy.nodes(controlNames)))
-    for control in controlNames:
-        controlNode = controlNodes[control]
-        if not controlNode.hasAttr("dynparent"):
+    controlsToBake = {}
+    controlNames = list(dict.fromkeys((cmds.ls(sl=True, type="transform") or []) + [str(object)]))
+    for control in proxy.nodes(controlNames):
+        if not control.hasAttr("dynparent"):
             cmds.warning(f"dynamicParentBake: cannot find '{control}.dynparent' attribute")
             continue
 
-        if not isAnimated(controlNode.dynparent):
-            cmds.warning(f"dynamicParentBake: {control}.dynparent must be animated to bake")
+        if not isAnimated(control.dynparent) and not control.dynparent.get():
             continue
 
-        tmpAnimCurves[control] = getTempAnimCurves(control, keyAttributes)
-        controlsToBake.append(control)
+        controlsToBake[control] = [attr for attr in keyAttributes if control.attr(attr).get(settable=True)]
 
-    for f in range(int(startFrame), int(endFrame) + 1):
-        cmds.currentTime(f)
-        
-        for control in controlsToBake:
-            for a in keyAttributes:
-                if a in tmpAnimCurves[control]:
-                    keyframe_value = cmds.keyframe(tmpAnimCurves[control][a], time=(f, f), eval=True, q=True)
-                    if keyframe_value:
-                        controlNodes[control].attr(a).set(keyframe_value[0])
+    if not controlsToBake:
+        return
 
-        for control in controlsToBake:
-            parentValue_result = cmds.keyframe(tmpAnimCurves[control]["dynparent"], time=(f, f), eval=True, q=True)
-            if parentValue_result and len(parentValue_result) > 0:
-                parentValue = parentValue_result[0]
-                if parentValue > 0:
-                    dynamicParentSwitch_local(control, "", applyColor=False)
-        
-    # Cleanup: remove sub-frame keys and reset color for bakeAttributes
-    for control in controlsToBake:
-        for attr in keyAttributes:
-            controlNode = controlNodes[control]
-            if controlNode.hasAttr(attr):
-                plug = controlNode.attr(attr)
-                keys = cmds.keyframe(plug, q=True, t=(startFrame, endFrame), tc=True)
-                if keys:
-                    sub_frames = [t for t in keys if round(t) != round(t, 4)]
-                    for t in sub_frames:
-                        cmds.cutKey(plug, time=(t, t))
+    # Capture world poses before new keys can affect subsequent frames.
+    frames = range(int(startFrame), int(endFrame) + 1)
+    poses = {}
+    for ctrl in controlsToBake:
+        worldMatrix = ctrl.worldMatrix[0]
+        poses[ctrl] = [worldMatrix.get(time=frame) for frame in frames]
 
-                # Reset tick color for all baked attributes
-                cmds.keyframe(plug, edit=True, tds=False, time=(startFrame, endFrame))
+    for index, frame in enumerate(frames):
+        cmds.currentTime(frame, update=False)
+        for ctrl, attributes in controlsToBake.items():
+            ctrl.dynparent.set(0)
+            cmds.xform(ctrl, ws=True, matrix=poses[ctrl][index])
+            cmds.setKeyframe(ctrl, attribute=attributes)
 
-    for k in tmpAnimCurves:
-        cmds.delete(list(tmpAnimCurves[k].values()))
+    cmds.currentTime(endFrame)
+    interval = (startFrame, endFrame)
+    for ctrl, attributes in controlsToBake.items():
+        times = cmds.keyframe(ctrl, attribute=attributes, q=True, time=interval, tc=True) or []
+        for time in set(times):
+            if round(time) != round(time, 4):
+                cmds.cutKey(ctrl, attribute=attributes, time=(time, time), clear=True)
 
-    if not autoKeyPressed:
-        cmds.autoKeyframe(state=False)
+        cmds.keyframe(ctrl, attribute=attributes, edit=True, tds=False, time=interval)
+        removeRedundantKeys([ctrl], interval=interval, attributes=attributes)
 
 
 def hasDynamicParent(control):
