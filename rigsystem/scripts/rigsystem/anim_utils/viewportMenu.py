@@ -23,7 +23,7 @@ from .dynamicParent import (
     addSelectedToDynamicParent,
 )
 from .bake import spine_bakeIKtoFK, spine_bakeFKtoIK
-from . import editFKwithIK
+from . import customPivot, editFKwithIK
 
 from rigsystem.rig_utils.general import (
     copyAttrs,
@@ -42,9 +42,22 @@ cmds = proxy.cmds
 _originalPostCommands = {}
 
 
+def sourceControl(node):
+    """Resolve a pivot to its sibling control in the same namespace."""
+    if node.endswith("_pivot_control"):
+        source = node[:-len("_pivot_control")] + "_control"
+        if not source.endswith("_pivot_control") and cmds.objExists(source):
+            return source
+
+    return node
+
+
 def buildViewportMenu(parent, object):
     """Build RigSystem's menu for the selected object when it has actions."""
     object = str(object)
+    selected = cmds.ls(sl=True, type="transform", long=True) or []
+    controls = list(dict.fromkeys(sourceControl(node) for node in selected))
+    object = sourceControl(object)
 
     menu = Menu()
 
@@ -56,15 +69,17 @@ def buildViewportMenu(parent, object):
 
     # Embed menu
     if not menu.isEmpty():
-        selected = cmds.ls(sl=True, type="transform", long=True) or []
         objectPath = (cmds.ls(object, long=True) or [object])[0]
-        postfix = "... [multi selection]" if len(set(selected + [objectPath])) > 1 else ""
+        postfix = "... [multi selection]" if len(set(controls + [objectPath])) > 1 else ""
         displayName = str(object).rsplit("|", 1)[-1]
 
         cmds.menuItem(parent=parent, l=f"{displayName}{postfix}", bld=True, en=True)
         cmds.menuItem(parent=parent, divider=True)
 
-        menu.buildIn(parent)
+        if controls != selected:
+            menu.buildIn(parent, partial(cmds.select, controls, replace=True))
+        else:
+            menu.buildIn(parent)
 
         return True
 
@@ -134,12 +149,24 @@ def simpleMirror(object):
 
 def addDefaultMenu(menu, object):
     """Add default control menu items (mirror, follow, reset, etc.) and dynamic parent menu."""
-    if any(getChainByName(node) for node in cmds.ls(sl=True) or []):
+    if any(getChainByName(sourceControl(node)) for node in cmds.ls(sl=True) or []):
         chainMenu = menu.addChild("Select chain", icon="selectByHierarchy.png")
         chainMenu.addChild("All", selectChains)
         chainMenu.addChild("Root", selectChainRoots)
 
-    if object.endswith("_control"):  # menu for controls only
+    if object.endswith("_control") and not object.endswith("_pivot_control"):
+
+        pivotMenu = menu.addChild("Pivot", icon="pickPivotComp.png")
+        pivot = object[:-len("_control")] + "_pivot_control"
+        hasPivot = cmds.objExists(pivot)
+        if not hasPivot or cmds.connectionInfo(object + ".offsetParentMatrix", isDestination=True):
+            pivotMenu.addChild("Edit Pivot", partial(customPivot.editPivot, object), icon="BluePencil.png")
+        else:
+            pivotMenu.addChild("Activate Pivot", partial(customPivot.activatePivot, object), icon="pickPivotCompPartial.png")
+
+        if hasPivot:
+            pivotMenu.addChild("-")
+            pivotMenu.addChild("Reset Pivot", partial(customPivot.resetPivot, object), icon="refresh.png")
 
         if not menu.find("Mirror"):
             localName = proxy.node(object).localName()
