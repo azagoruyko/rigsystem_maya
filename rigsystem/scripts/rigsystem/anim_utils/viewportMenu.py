@@ -103,6 +103,12 @@ def uninstallViewportMenu():
     _originalPostCommands.clear()
 
 
+def _hasMirrorPose(object):
+    """Check for the character's saved control pose."""
+    pose = proxy.node(object).namespace() + "rig_dagPose"
+    return cmds.objExists(pose) and cmds.nodeType(pose) == "dagPose"
+
+
 def customMirror(object):
     """Open the character's mirror window with bend controls ordered last."""
     namespace = proxy.node(object).namespace()
@@ -128,7 +134,7 @@ def addDefaultMenu(menu, object):
 
     if object.endswith("_control"):  # menu for controls only
 
-        if not menu.find("Mirror Custom"):
+        if not menu.find("Mirror Custom") and _hasMirrorPose(object):
             menu.addChild("Mirror Custom", partial(customMirror, object), icon="polyMirrorGeometry.png")
 
         for a in ["follow", "followBody", "followNeck"]:
@@ -358,7 +364,8 @@ def makeMenuByModuleInfo(moduleInfo, object):
     elif moduleType == "head":
         menu.addChild("IK/FK Switch", partial(kinematicSwitchMulti, object), icon="kinJoint.png")
 
-    if moduleInfo.getRoot().node == moduleInfo.node and mirror.getControlsAndPivot(moduleInfo) is not None:
+    if (_hasMirrorPose(object) and moduleInfo.getRoot().node == moduleInfo.node
+            and mirror.getControlsAndPivot(moduleInfo) is not None):
         menu.addChild("Mirror", partial(mirror.mirrorByModuleInfo, moduleInfo), icon="polyMirrorGeometry.png")
         menu.addChild("Flip", partial(mirror.flipByModuleInfo, moduleInfo), icon="polyFlip.png")
         menu.addChild("Mirror animation", partial(mirror.mirrorAnimationByModuleInfo, moduleInfo), icon="insertKeySmall.png")
