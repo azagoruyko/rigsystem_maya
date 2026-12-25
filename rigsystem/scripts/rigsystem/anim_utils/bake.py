@@ -43,6 +43,15 @@ def makeBakeLocator(ctrl):
 
 def bake(src, dest, startFrame=None, endFrame=None):
     """Bake within the source's keyed translation and rotation range using the current offset."""
+    src = proxy.node(src)
+    dest = proxy.node(dest)
+    interval = bakeRange([src], startFrame, endFrame)
+    if interval:
+        return _bakeTransform(src, dest, *interval)
+
+
+def bakeRange(controls, startFrame=None, endFrame=None, *, attributes=TR_CHANNELS, includeStatic=False):
+    """Intersect the requested or playback range with the specified channels' keys."""
     if startFrame is None or endFrame is None:
         selected = getFrameRange() if not cmds.about(batch=True) else None
         if startFrame is None:
@@ -51,18 +60,16 @@ def bake(src, dest, startFrame=None, endFrame=None):
         if endFrame is None:
             endFrame = selected[1] - 1 if selected else cmds.playbackOptions(q=True, maxTime=True)
 
-    src = proxy.node(src)
-    dest = proxy.node(dest)
-    times = cmds.keyframe(src, attribute=TR_CHANNELS, shape=False, q=True, timeChange=True)
+    times = cmds.keyframe(controls, attribute=attributes, shape=False, q=True, timeChange=True)
     if not times:
-        return
+        return (startFrame, endFrame) if includeStatic and startFrame <= endFrame else None
 
     startFrame = max(startFrame, min(times))
     endFrame = min(endFrame, max(times))
     if startFrame > endFrame:
         return
 
-    return _bakeTransform(src, dest, startFrame, endFrame)
+    return startFrame, endFrame
 
 
 def _bakeTransform(src, dest, startFrame, endFrame):

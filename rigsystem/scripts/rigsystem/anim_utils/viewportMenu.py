@@ -2,7 +2,6 @@
 from functools import partial
 import os
 
-import maya.api.OpenMaya as om
 import maya.mel as mel
 
 from rigsystem import proxy
@@ -13,7 +12,7 @@ from .switcher import (
     rotateOrderSwitchMulti,
     snapSwitch,
 )
-from .mirror import mirrorByModuleInfo
+from . import dagPose, mirror
 from .dynamicParent import (
     DynamicParent,
     hasDynamicParent,
@@ -26,16 +25,13 @@ from .bake import bakeToDynamicParent, makeBakeLocator, spine_bakeIKtoFK, spine_
 from . import editFKwithIK
 
 from rigsystem.rig_utils.general import (
-    copyAttrs,
     getChainByName,
     resetControl,
     resetControls,
     selectControls,
     toggleVisible,
 )
-from rigsystem.rig_utils.matrix import mirrorBehaviourMatrix
 from rigsystem.rig_utils.moduleInfo import ModuleInfo, getModuleInfo
-from rigsystem.rig_utils.naming import findSymmetricName, isLeftSide, isRightSide
 
 cmds = proxy.cmds
 
@@ -107,29 +103,18 @@ def uninstallViewportMenu():
     _originalPostCommands.clear()
 
 
-def simpleMirror(object):
-    """Mirror selected controls (left/right sided) including the given object."""
-    selected = (cmds.ls(sl=True, type="transform") or []) + [object]
+def customMirror(object):
+    """Open the character's mirror window with bend controls ordered last."""
+    namespace = proxy.node(object).namespace()
+    pose = namespace + "rig_dagPose"
+    if not cmds.objExists(pose):
+        cmds.warning(f"Missing control pose: {pose}")
+        return
 
-    for ctrl in proxy.nodes(selected):
-        namespace = ctrl.namespace()
-        ctrl_local = ctrl.localName()
-        ctrl_mirrored_local = findSymmetricName(ctrl_local)
-
-        if ctrl_local != ctrl_mirrored_local:
-            mirroredCtrl = proxy.node(f"{namespace}{ctrl_mirrored_local}")
-            copyAttrs(ctrl, mirroredCtrl)
-
-            parentMatrix = mirroredCtrl.parentMatrix[0].get()
-            parentScale = om.MTransformationMatrix(om.MMatrix(parentMatrix)).scale(om.MSpace.kTransform)
-            hasMirroredParent = parentScale[0] * parentScale[1] * parentScale[2] < 0
-            if not hasMirroredParent:
-                mirroredWorld = mirrorBehaviourMatrix(
-                    ctrl.worldMatrix[0].get(),
-                    translate=True,
-                    rotate=True,
-                )
-                cmds.xform(mirroredCtrl, ws=True, m=list(mirroredWorld))
+    matrices = dagPose.poseMatrices(pose)
+    ordered = sorted(matrices, key=lambda name: name.endswith(("_bend_control", "_bendRig_control")))
+    cache = {name: matrices[name] for name in ordered}
+    return mirror.showMirrorWindow(cache)
 
 
 def addDefaultMenu(menu, object):
@@ -143,10 +128,8 @@ def addDefaultMenu(menu, object):
 
     if object.endswith("_control"):  # menu for controls only
 
-        if not menu.find("Mirror"):
-            localName = proxy.node(object).localName()
-            if isLeftSide(localName) or isRightSide(localName):
-                menu.addChild("Mirror", partial(simpleMirror, object), icon="polyMirrorGeometry.png")
+        if not menu.find("Mirror Custom"):
+            menu.addChild("Mirror Custom", partial(customMirror, object), icon="polyMirrorGeometry.png")
 
         for a in ["follow", "followBody", "followNeck"]:
             title = a[0].upper() + a[1:] + " Switch"
@@ -367,25 +350,20 @@ def makeMenuByModuleInfo(moduleInfo, object):
 
         if objectMObject in [node.mobject for node in (ik, polevec)]:
             menu.addChild("Snap Switch", partial(snapSwitch, object), icon="snapPoint.png")
-
-        menu.addChild("Mirror", partial(mirrorByModuleInfo, getModuleInfo(object)), icon="polyMirrorGeometry.png")
-        menu.addChild("Flip", partial(mirrorByModuleInfo, getModuleInfo(object), exchange=True), icon="polyFlip.png")
-
     elif moduleType in ["leg", "quadLeg"]:
         limb_moduleInfo = ModuleInfo(moduleInfo.getAttr("limb").node)
         limbMenu = makeMenuByModuleInfo(limb_moduleInfo, object)
         menu.mergeMenu(limbMenu)
 
-    elif moduleType == "spine":
-        menu.addChild("Flip", partial(mirrorByModuleInfo, getModuleInfo(object)), icon="polyFlip.png")
-
     elif moduleType == "head":
         menu.addChild("IK/FK Switch", partial(kinematicSwitchMulti, object), icon="kinJoint.png")
-        menu.addChild("Flip", partial(mirrorByModuleInfo, getModuleInfo(object)), icon="polyFlip.png")
 
-    elif moduleType == "fingers":
-        menu.addChild("Mirror all", partial(mirrorByModuleInfo, getModuleInfo(object)), icon="HIKmirror.png")
-        menu.addChild("Flip all", partial(mirrorByModuleInfo, getModuleInfo(object), exchange=True), icon="polyFlipUVs.png")
+    if moduleInfo.getRoot().node == moduleInfo.node and mirror.getControlsAndPivot(moduleInfo) is not None:
+        menu.addChild("Mirror", partial(mirror.mirrorByModuleInfo, moduleInfo), icon="polyMirrorGeometry.png")
+        menu.addChild("Flip", partial(mirror.flipByModuleInfo, moduleInfo), icon="polyFlip.png")
+        menu.addChild("Mirror animation", partial(mirror.mirrorAnimationByModuleInfo, moduleInfo), icon="insertKeySmall.png")
+        menu.addChild("Flip animation", partial(mirror.flipAnimationByModuleInfo, moduleInfo), icon="insertKeySmall.png")
+        menu.addChild("Mirror Custom", partial(customMirror, object), icon="polyMirrorGeometry.png")
 
     return menu
 
