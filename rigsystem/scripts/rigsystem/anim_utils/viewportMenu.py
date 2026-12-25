@@ -139,6 +139,8 @@ def addDefaultMenu(menu, object):
         chainMenu.addChild("All", selectChains)
         chainMenu.addChild("Root", selectChainRoots)
 
+    menu.addChild("Select by Prefix", selectByPrefix, icon="QR_QuickRigTool.png")
+
     if object.endswith("_control"):  # menu for controls only
 
         if not menu.find("Mirror"):
@@ -188,6 +190,41 @@ def addDefaultMenu(menu, object):
     if not dynamicParentMenu.isEmpty():
         menu.addChild("-")
         menu.mergeMenu(dynamicParentMenu)
+
+
+def selectByPrefix():
+    """Choose a prefix from the last selected node and select matching controls."""
+    selected = cmds.ls(sl=True, objectsOnly=True) or []
+    if not selected:
+        return
+
+    namespace, separator, name = selected[-1].split("|")[-1].rpartition(":")
+    prefixes = [name[:index] for index, char in enumerate(name) if char == "_" and index]
+    if not prefixes:
+        return
+
+    if len(prefixes[0]) == 1:
+        prefixes[0] += "_"
+
+    choice = cmds.layoutDialog(title="Select by Prefix", ui=partial(prefixList, prefixes))
+    if choice not in prefixes:
+        return
+
+    prefix = f"{namespace}{separator}{choice.rstrip('_')}"
+    controls = cmds.ls(f"{prefix}_control", f"{prefix}_*_control", long=True, type="transform")
+    if controls:
+        cmds.select(controls, replace=True)
+
+
+def prefixList(prefixes):
+    """Show one selectable row per prefix in the Maya dialog."""
+    form = cmds.setParent(query=True)
+    cmds.formLayout(form, edit=True, width=220, height=min(240, 24 * len(prefixes) + 12))
+    rows = cmds.columnLayout(adjustableColumn=True, parent=form)
+    for prefix in prefixes:
+        cmds.button(label=prefix, command=lambda checked, value=prefix: cmds.layoutDialog(dismiss=value))
+
+    cmds.formLayout(form, edit=True, attachForm=[(rows, side, 4) for side in ("left", "right", "top")])
 
 
 def selectedChains():
