@@ -366,8 +366,8 @@ def makeMenuByModuleInfo(moduleInfo, object):
 
     if (_hasMirrorPose(object) and moduleInfo.getRoot().node == moduleInfo.node
             and mirror.getControlsAndPivot(moduleInfo) is not None):
-        menu.addChild("Mirror", partial(mirror.mirrorByModuleInfo, moduleInfo), icon="polyMirrorGeometry.png")
-        menu.addChild("Flip", partial(mirror.flipByModuleInfo, moduleInfo), icon="polyFlip.png")
+        menu.addChild("Mirror Pose", partial(mirror.mirrorByModuleInfo, moduleInfo), icon="polyMirrorGeometry.png")
+        menu.addChild("Flip Pose", partial(mirror.flipByModuleInfo, moduleInfo), icon="polyFlip.png")
         menu.addChild("Mirror animation", partial(mirror.mirrorAnimationByModuleInfo, moduleInfo), icon="insertKeySmall.png")
         menu.addChild("Flip animation", partial(mirror.flipAnimationByModuleInfo, moduleInfo), icon="insertKeySmall.png")
         menu.addChild("Mirror Custom", partial(customMirror, object), icon="polyMirrorGeometry.png")
